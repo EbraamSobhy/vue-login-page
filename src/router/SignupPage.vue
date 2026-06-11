@@ -1,12 +1,30 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { authService } from '../services/authService'
 
 const name = ref('')
 const email = ref('')
 const password = ref('')
+const router = useRouter()
 
-const signup = () => {
-  console.log('Signup:', name.value, email.value, password.value)
+const signup = async () => {
+  try {
+    const result = await authService.signup({
+      name: name.value,
+      email: email.value,
+      password: password.value
+    })
+    if (result.message === 'User created') {
+      alert('Account created! Please login.')
+      router.push('/')
+    } else {
+      alert(result.message || 'Signup failed')
+    }
+  } catch (error) {
+    console.error('Signup error:', error)
+    alert('An error occurred during signup')
+  }
 }
 </script>
 

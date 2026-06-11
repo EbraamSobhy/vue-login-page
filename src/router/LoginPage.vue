@@ -1,11 +1,25 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { authService } from '../services/authService'
 
 const email = ref('')
 const password = ref('')
+const router = useRouter()
 
-const login = () => {
-  console.log('Login:', email.value, password.value)
+const login = async () => {
+  try {
+    const result = await authService.login({ email: email.value, password: password.value })
+    if (result.token) {
+      alert('Login Successful!')
+      router.push('/') // Redirect to home/profile
+    } else {
+      alert(result.message || 'Login failed')
+    }
+  } catch (error) {
+    console.error('Login error:', error)
+    alert('An error occurred during login')
+  }
 }
 </script>
 
